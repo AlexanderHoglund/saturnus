@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const HELVETICA = '"Helvetica Neue", Helvetica, Arial, sans-serif';
 const RED = "#ff5252";
 
 type Line = { x1: number; y1: number; x2: number; y2: number };
@@ -104,7 +103,7 @@ export default function Info() {
         aria-label="Information"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        style={{ fontFamily: HELVETICA, ...(open ? { color: RED, borderColor: RED } : {}) }}
+        style={open ? { color: RED, borderColor: RED } : undefined}
         className={`fixed left-6 top-6 z-30 flex h-9 w-9 items-center justify-center rounded-full border text-base italic transition-colors ${
           open
             ? ""
@@ -124,7 +123,7 @@ export default function Info() {
         <article
           ref={boxRef}
           onClick={(e) => e.stopPropagation()}
-          style={{ fontFamily: HELVETICA, color: RED, transformOrigin: geo.origin }}
+          style={{ color: RED, transformOrigin: geo.origin }}
           className={`my-16 max-w-2xl rounded-2xl border border-white/15 bg-black px-8 py-10 text-base font-normal leading-relaxed shadow-2xl transition-[transform,opacity] duration-300 ease-out ${
             open ? "scale-100 opacity-100" : "scale-0 opacity-0"
           }`}
