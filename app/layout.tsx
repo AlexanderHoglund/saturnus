@@ -88,6 +88,7 @@ export default function RootLayout({
     url: SITE_URL,
     description: DESCRIPTION,
     email: "info@saturnuskultur.se",
+    sameAs: ["https://www.instagram.com/saturnushuset/"],
     foundingLocation: "Malmö",
     address: {
       "@type": "PostalAddress",

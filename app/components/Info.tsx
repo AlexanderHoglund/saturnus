@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 const RED = "#ff5252";
+const INSTAGRAM_URL = "https://www.instagram.com/saturnushuset/";
 
 type Line = { x1: number; y1: number; x2: number; y2: number };
 type Geo = { origin: string; lines: Line[] };
@@ -159,6 +160,16 @@ export default function Info() {
           </p>
           <p className="mb-6">Hör av er. Vi svarar så gott vi kan.</p>
           <p>info@saturnuskultur.se</p>
+          <p className="mt-1">
+            <a
+              href={INSTAGRAM_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline underline-offset-4 hover:no-underline"
+            >
+              Instagram
+            </a>
+          </p>
         </article>
       </div>
     </>

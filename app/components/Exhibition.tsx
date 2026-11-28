@@ -62,7 +62,9 @@ export default function Exhibition({
             loading={i === 0 ? undefined : "eager"}
             sizes="(max-width: 1152px) 100vw, 1104px"
             aria-hidden={i !== index}
-            className={`object-contain transition-opacity duration-700 motion-reduce:transition-none ${
+            // drop-shadow (not box-shadow) so the shadow follows the picture
+            // itself, whatever its format, rather than the box it sits in.
+            className={`object-contain drop-shadow-[0_24px_45px_rgba(180,200,255,0.22)] transition-opacity duration-700 motion-reduce:transition-none ${
               i === index ? "opacity-100" : "opacity-0"
             }`}
           />
