@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import Image from "next/image";
+import type { Dictionary } from "../lib/dictionaries";
 
 const INTERVAL_MS = 5000;
 
@@ -14,9 +15,11 @@ export type ExhibitionImage = { src: string; alt: string };
 export default function Exhibition({
   images,
   caption,
+  t,
 }: {
   images: ExhibitionImage[];
   caption: string;
+  t: Dictionary["images"];
 }) {
   const [index, setIndex] = useState(0);
   const count = images.length;
@@ -72,10 +75,10 @@ export default function Exhibition({
       </div>
 
       <div className="mt-5 flex items-center gap-2">
-        <button type="button" aria-label="Föregående bild" onClick={() => step(-1)} className={button}>
+        <button type="button" aria-label={t.previous} onClick={() => step(-1)} className={button}>
           ←
         </button>
-        <button type="button" aria-label="Nästa bild" onClick={() => step(1)} className={button}>
+        <button type="button" aria-label={t.next} onClick={() => step(1)} className={button}>
           →
         </button>
       </div>

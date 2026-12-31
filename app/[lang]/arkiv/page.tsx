@@ -1,20 +1,33 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import StarSky from "../components/StarSky";
-import Navbar from "../components/Navbar";
-import { KIND_LABEL, coverImage, dateLabel, getArchiveItems, imageUrl } from "../lib/archive";
+import { notFound } from "next/navigation";
+import StarSky from "../../components/StarSky";
+import Navbar from "../../components/Navbar";
+import { coverImage, dateLabel, getArchiveItems, imageUrl } from "../../lib/archive";
+import { getDictionary } from "../../lib/dictionaries";
+import { alternates, hasLocale, localePath } from "../../lib/i18n";
 
 export const revalidate = 60;
 
-export const metadata: Metadata = {
-  title: "Arkiv",
-  description: "Tidigare event och projekt från Saturnushuset och PLX Kulturförening.",
-  alternates: { canonical: "/arkiv" },
-};
+type Props = { params: Promise<{ lang: string }> };
 
-export default async function Arkiv() {
-  const items = await getArchiveItems();
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { lang } = await params;
+  if (!hasLocale(lang)) return {};
+  const t = getDictionary(lang).archive;
+  return {
+    title: t.title,
+    description: t.description,
+    alternates: alternates(lang, "/arkiv"),
+  };
+}
+
+export default async function Arkiv({ params }: Props) {
+  const { lang } = await params;
+  if (!hasLocale(lang)) notFound();
+  const t = getDictionary(lang).archive;
+  const items = await getArchiveItems(lang);
 
   return (
     <main className="relative min-h-screen overflow-hidden">
@@ -22,19 +35,19 @@ export default async function Arkiv() {
       <section
         className="relative z-10 mx-auto w-full max-w-5xl px-6 pb-24 pt-28 text-white"
       >
-        <h1 className="text-2xl font-semibold tracking-wide">ARKIV</h1>
-        <p className="mt-2 text-white/70">Tidigare event och projekt.</p>
+        <h1 className="text-2xl font-semibold tracking-wide">{t.heading}</h1>
+        <p className="mt-2 text-white/70">{t.lead}</p>
 
         {items.length === 0 ? (
-          <p className="mt-12 text-white/50">Här finns inget ännu.</p>
+          <p className="mt-12 text-white/50">{t.empty}</p>
         ) : (
           <ul className="mt-12 grid grid-cols-1 gap-x-8 gap-y-14 sm:grid-cols-2 lg:grid-cols-3">
             {items.map((item, i) => {
               const cover = coverImage(item);
-              const meta = [KIND_LABEL[item.kind], dateLabel(item)].filter(Boolean).join(" · ");
+              const meta = [t.kind[item.kind], dateLabel(item, lang)].filter(Boolean).join(" · ");
               return (
                 <li key={item.id}>
-                  <Link href={`/arkiv/${item.slug}`} className="group block">
+                  <Link href={localePath(lang, `/arkiv/${item.slug}`)} className="group block">
                     <div className="relative aspect-4/5 w-full overflow-hidden bg-white/5">
                       {cover && (
                         <Image
@@ -59,7 +72,7 @@ export default async function Arkiv() {
           </ul>
         )}
       </section>
-      <Navbar active="arkiv" />
+      <Navbar lang={lang} active="archive" />
     </main>
   );
 }

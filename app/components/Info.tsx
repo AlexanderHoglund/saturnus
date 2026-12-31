@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import type { Dictionary } from "../lib/dictionaries";
 
 const RED = "#ff5252";
 const INSTAGRAM_URL = "https://www.instagram.com/saturnushuset/";
@@ -8,7 +9,7 @@ const INSTAGRAM_URL = "https://www.instagram.com/saturnushuset/";
 type Line = { x1: number; y1: number; x2: number; y2: number };
 type Geo = { origin: string; lines: Line[] };
 
-export default function Info() {
+export default function Info({ t }: { t: Dictionary["info"] }) {
   const [open, setOpen] = useState(false);
   const [geo, setGeo] = useState<Geo>({ origin: "50% 50%", lines: [] });
   const buttonRef = useRef<HTMLButtonElement>(null);
@@ -101,11 +102,11 @@ export default function Info() {
       <button
         ref={buttonRef}
         type="button"
-        aria-label="Information"
+        aria-label={t.button}
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
         style={open ? { color: RED, borderColor: RED } : undefined}
-        className={`fixed left-6 top-6 z-30 flex h-9 w-9 items-center justify-center rounded-full border text-base italic transition-colors ${
+        className={`fixed left-6 top-6 z-30 flex h-9 w-9 items-center justify-center rounded-full border text-base italic sm:h-10 sm:w-10 sm:text-lg transition-colors ${
           open
             ? ""
             : "border-white/50 text-white/70 hover:border-white hover:text-white"
@@ -129,36 +130,13 @@ export default function Info() {
             open ? "scale-100 opacity-100" : "scale-0 opacity-0"
           }`}
         >
-          <h1 className="mb-6 text-xl font-normal">
-            Saturnushuset i Malmö får nytt liv som en plats för kultur
-          </h1>
-          <p className="mb-4">
-            I hörnet Lantmannagatan–Ystadsgatan ligger Saturnushuset, ett hus som
-            nu stått tomt i 26 år. Här tillverkades en gång essenser, och många
-            malmöbor minns fortfarande platsen med värme, som en levande del av
-            staden.
-          </p>
-          <p className="mb-4">Nu väcker vi huset till liv igen.</p>
-          <p className="mb-4">
-            Den 2 juli 2026 tecknade MKB Fastighets AB avtal om att överlåta
-            fastigheten. Huset ska nu förvaltas för att ge Malmö en ny plats
-            för kultur, som rymmer ett kalejdoskop av uttryck och upplevelser,
-            öppen för alla.
-          </p>
-          <p className="mb-4">
-            Vi som kommer att förvalta Saturnushuset, tillsammans med Malmös
-            invånare, gör det med kärlek till konst, musik, mat, design,
-            scenkonst, dans och kultur i alla former. Bakom oss har vi bland annat
-            tjugo år i Kulturföreningen PLX, verksam i Malmö, Stockholm och
-            Blekinge.
-          </p>
-          <p className="mb-4">
-            Just nu färdigställs överlåtelsen. Arbetet beräknas pågå till våren
-            2027, och först därefter ges tillträde. Huset behöver renoveras
-            varsamt, ett arbete som kommer att pågå under lång tid och fortsätter
-            även efter att dörrarna öppnat.
-          </p>
-          <p className="mb-6">Hör av er. Vi svarar så gott vi kan.</p>
+          <h1 className="mb-6 text-xl font-normal">{t.heading}</h1>
+          {t.paragraphs.map((p, i) => (
+            <p key={i} className="mb-4">
+              {p}
+            </p>
+          ))}
+          <p className="mb-6">{t.contact}</p>
           <p>info@saturnuskultur.se</p>
           <p className="mt-1">
             <a

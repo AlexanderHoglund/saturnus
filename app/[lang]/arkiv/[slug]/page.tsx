@@ -1,12 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import StarSky from "../../components/StarSky";
-import Navbar from "../../components/Navbar";
-import PosterStack from "../../components/PosterStack";
-import Gallery from "../../components/Gallery";
+import StarSky from "../../../components/StarSky";
+import Navbar from "../../../components/Navbar";
+import PosterStack from "../../../components/PosterStack";
+import Gallery from "../../../components/Gallery";
 import {
-  KIND_LABEL,
   coverImage,
   dateLabel,
   getArchiveItem,
@@ -14,11 +13,13 @@ import {
   imageUrl,
   photos,
   posters,
-} from "../../lib/archive";
+} from "../../../lib/archive";
+import { getDictionary } from "../../../lib/dictionaries";
+import { alternates, fmt, hasLocale, localePath } from "../../../lib/i18n";
 
 export const revalidate = 60;
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = { params: Promise<{ lang: string; slug: string }> };
 
 export async function generateStaticParams() {
   const items = await getArchiveItems();
@@ -26,19 +27,20 @@ export async function generateStaticParams() {
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const { slug } = await params;
-  const item = await getArchiveItem(slug);
+  const { lang, slug } = await params;
+  if (!hasLocale(lang)) return {};
+  const item = await getArchiveItem(slug, lang);
   if (!item) return {};
   const cover = coverImage(item);
   const description = item.summary ?? undefined;
   return {
     title: item.title,
     description,
-    alternates: { canonical: `/arkiv/${item.slug}` },
+    alternates: alternates(lang, `/arkiv/${item.slug}`),
     openGraph: {
       title: item.title,
       description,
-      url: `/arkiv/${item.slug}`,
+      url: localePath(lang, `/arkiv/${item.slug}`),
       images: cover
         ? [{ url: imageUrl(cover.path), width: cover.width, height: cover.height }]
         : undefined,
@@ -47,13 +49,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function ArchiveItemPage({ params }: Props) {
-  const { slug } = await params;
-  const item = await getArchiveItem(slug);
+  const { lang, slug } = await params;
+  if (!hasLocale(lang)) notFound();
+  const dict = getDictionary(lang);
+  const t = dict.archive;
+  const item = await getArchiveItem(slug, lang);
   if (!item) notFound();
 
   const posterImages = posters(item);
   const photoImages = photos(item);
-  const meta = [dateLabel(item), item.location].filter(Boolean).join(" · ");
+  const meta = [dateLabel(item, lang), item.location].filter(Boolean).join(" · ");
   const paragraphs = (item.body ?? "")
     .split(/\n\s*\n/)
     .map((p) => p.trim())
@@ -64,8 +69,8 @@ export default async function ArchiveItemPage({ params }: Props) {
       <StarSky />
       <article className="relative z-10 pb-24 pt-28 text-white">
         <div className="mx-auto w-full max-w-lg px-6 text-base leading-relaxed">
-          <Link href="/arkiv" className="text-sm text-white/60 hover:text-white">
-            ← Arkiv
+          <Link href={localePath(lang, "/arkiv")} className="text-sm text-white/60 hover:text-white">
+            {t.back}
           </Link>
 
           {posterImages.length > 0 && (
@@ -78,7 +83,7 @@ export default async function ArchiveItemPage({ params }: Props) {
           )}
 
           <p className="mt-12 text-sm tracking-widest text-white/60 uppercase">
-            {KIND_LABEL[item.kind]}
+            {t.kind[item.kind]}
           </p>
           <h1 className="mt-2 text-2xl font-semibold tracking-wide uppercase">{item.title}</h1>
           {meta && <p className="mt-2 text-white/70">{meta}</p>}
@@ -108,10 +113,10 @@ export default async function ArchiveItemPage({ params }: Props) {
 
           {item.program.length > 0 && (
             <>
-              <h2 className="mb-4 mt-12 text-lg">Program</h2>
+              <h2 className="mb-4 mt-12 text-lg">{t.program}</h2>
               <ol className="space-y-4">
                 {item.program.map((slot, i) => {
-                  const pause = slot.title === "Paus";
+                  const pause = slot.title === "Paus" || slot.title === "Break";
                   const detail = [slot.kind, slot.who].filter(Boolean).join(" · ");
                   return (
                     <li
@@ -136,13 +141,14 @@ export default async function ArchiveItemPage({ params }: Props) {
 
         {photoImages.length > 0 && (
           <div className="mx-auto mt-16 w-full max-w-5xl px-6">
-            <h2 className="mb-4 text-lg">Bilder</h2>
+            <h2 className="mb-4 text-lg">{t.photos}</h2>
             <Gallery
+              t={dict.images}
               images={photoImages.map((img, i) => ({
                 src: imageUrl(img.path),
                 width: img.width,
                 height: img.height,
-                alt: img.alt ?? `${item.title}, bild ${i + 1}`,
+                alt: img.alt ?? fmt(dict.images.alt, { title: item.title, n: i + 1 }),
               }))}
             />
           </div>
@@ -154,7 +160,7 @@ export default async function ArchiveItemPage({ params }: Props) {
           </p>
         )}
       </article>
-      <Navbar active="arkiv" />
+      <Navbar lang={lang} active="archive" />
     </main>
   );
 }

@@ -3,11 +3,19 @@
 import { useCallback, useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import Image from "next/image";
+import type { Dictionary } from "../lib/dictionaries";
+import { fmt } from "../lib/i18n";
 
 export type GalleryImage = { src: string; width: number; height: number; alt: string };
 
 /** Thumbnail grid; clicking an image opens it large, with arrow-key navigation. */
-export default function Gallery({ images }: { images: GalleryImage[] }) {
+export default function Gallery({
+  images,
+  t,
+}: {
+  images: GalleryImage[];
+  t: Dictionary["images"];
+}) {
   const [open, setOpen] = useState<number | null>(null);
   const count = images.length;
 
@@ -45,7 +53,7 @@ export default function Gallery({ images }: { images: GalleryImage[] }) {
             <button
               type="button"
               onClick={() => setOpen(i)}
-              aria-label={`Visa bild ${i + 1} av ${count}`}
+              aria-label={fmt(t.show, { n: i + 1, count })}
               className="block w-full cursor-zoom-in bg-white/5 transition-opacity hover:opacity-80"
             >
               <Image
@@ -68,7 +76,7 @@ export default function Gallery({ images }: { images: GalleryImage[] }) {
         <div
           role="dialog"
           aria-modal="true"
-          aria-label={`Bild ${open + 1} av ${count}`}
+          aria-label={fmt(t.position, { n: open + 1, count })}
           className="fixed inset-0 z-40 bg-black/95"
           onClick={close}
         >
@@ -90,7 +98,7 @@ export default function Gallery({ images }: { images: GalleryImage[] }) {
             type="button"
             autoFocus
             onClick={close}
-            aria-label="Stäng"
+            aria-label={t.close}
             className="absolute right-4 top-3 z-10 flex h-12 w-12 items-center justify-center text-2xl text-white/70 transition-colors hover:text-white"
           >
             ×
@@ -99,7 +107,7 @@ export default function Gallery({ images }: { images: GalleryImage[] }) {
             <>
               <button
                 type="button"
-                aria-label="Föregående bild"
+                aria-label={t.previous}
                 onClick={(e) => {
                   e.stopPropagation();
                   step(-1);
@@ -110,7 +118,7 @@ export default function Gallery({ images }: { images: GalleryImage[] }) {
               </button>
               <button
                 type="button"
-                aria-label="Nästa bild"
+                aria-label={t.next}
                 onClick={(e) => {
                   e.stopPropagation();
                   step(1);
