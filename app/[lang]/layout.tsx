@@ -15,6 +15,10 @@ const siteFont = Golos_Text({
 const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL ?? "https://saturnushuset.se";
 
+// The link-preview images live in public/. (As file-based metadata under
+// app/[lang] they broke the Vercel build.)
+const SOCIAL_IMAGE = (url: string, alt: string) => ({ url, width: 1200, height: 630, alt });
+
 type Props = { params: Promise<{ lang: string }> };
 
 export function generateStaticParams() {
@@ -75,11 +79,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       siteName: t.title,
       title: t.titleFull,
       description: t.description,
+      images: [SOCIAL_IMAGE("/opengraph-image.png", t.imageAlt)],
     },
     twitter: {
       card: "summary_large_image",
       title: t.titleFull,
       description: t.description,
+      images: [SOCIAL_IMAGE("/twitter-image.png", t.imageAlt)],
     },
   };
 }

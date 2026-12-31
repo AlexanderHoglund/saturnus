@@ -12,6 +12,7 @@ const sv = {
       "Saturnushuset i Malmö får nytt liv som en plats för kultur. I hörnet Lantmannagatan–Ystadsgatan väcker PLX Kulturförening huset till liv igen — med konst, musik, mat, design, scenkonst, dans och kultur i alla former, öppet för alla.",
     tagline: "Saturnushuset – en plats för kultur",
     ogLocale: "sv_SE",
+    imageAlt: "Saturnushuset, ritad i vit kontur mot en stjärnhimmel.",
   },
   nav: {
     label: "Huvudmeny",
@@ -101,6 +102,7 @@ const en: Dictionary = {
       "Saturnushuset in Malmö is being given new life as a place for culture. On the corner of Lantmannagatan and Ystadsgatan, PLX Kulturförening is bringing the building back to life — with art, music, food, design, performing arts, dance and culture in all its forms, open to everyone.",
     tagline: "Saturnushuset – a place for culture",
     ogLocale: "en_GB",
+    imageAlt: "Saturnushuset, drawn in white outline against a starry sky.",
   },
   nav: {
     label: "Main menu",
